@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>MetroPulse — Delhi Metro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0D0D0D;--s1:#141414;--s2:#1C1C1C;--s3:#242424;
+  --b1:#2A2A2A;--b2:#333;--t1:#F0F0F0;--t2:#888;--t3:#444;
+  --acc:#E8F55A;--acc2:#C8E040;--r:14px;--r2:20px;
+}
+html,body{height:100%;background:#000;overflow:hidden;font-family:'DM Sans',sans-serif;color:var(--t1);-webkit-font-smoothing:antialiased}
+#app{max-width:430px;margin:0 auto;height:100vh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.sw{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:72px}
+.sw::-webkit-scrollbar{display:none}
+.tb{background:var(--s1);padding:13px 18px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--b1);flex-shrink:0;z-index:40}
+.tb-logo{display:flex;align-items:center;gap:9px}
+.tb-ic{width:30px;height:30px;border-radius:8px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px}
+.tb-nm{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-.4px}
+.tb-st{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#4CAF50}
+.tb-dot{width:6px;height:6px;border-radius:50%;background:#4CAF50;animation:pu 2s infinite}
+.bn{height:66px;background:var(--s1);border-top:1px solid var(--b1);display:flex;flex-shrink:0}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;color:var(--t3);transition:color .15s;padding:6px 0}
+.nb.on{color:var(--acc)}
+.hero{background:var(--s1);padding:18px 18px 22px;border-bottom:1px solid var(--b1)}
+.hero-h{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:3px}
+.hero-m{font-size:12px;color:var(--t2);display:flex;align-items:center;gap:8px;margin-bottom:18px}
+.scard{background:var(--s2);border:1px solid var(--b2);border-radius:var(--r2);padding:13px;position:relative}
+.iw{position:relative}
+.sicon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:13px;z-index:2;pointer-events:none}
+.sfield{width:100%;background:var(--s3);border:1.5px solid var(--b1);border-radius:var(--r);padding:12px 38px 12px 36px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--t1);transition:border-color .2s;display:block}
+.sfield:focus{outline:none;border-color:var(--acc);background:#0a0a0a}
+.sfield::placeholder{color:var(--t3)}
+.divrow{display:flex;align-items:center;gap:8px;margin:7px 0}
+.divline{flex:1;height:1px;background:var(--b1)}
+.swapbtn{width:34px;height:34px;border-radius:50%;background:var(--acc);border:none;cursor:pointer;font-size:15px;color:var(--bg);font-weight:900;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:transform .3s,background .15s}
+.swapbtn:hover{background:var(--acc2)}
+.swapbtn.spin{animation:sp180 .35s ease}
+.cbadge{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:800;padding:2px 7px;border-radius:5px;pointer-events:none;z-index:2}
+.clearbtn{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;background:var(--b2);border:none;cursor:pointer;font-size:11px;color:var(--t2);display:flex;align-items:center;justify-content:center;z-index:2;transition:background .15s}
+.clearbtn:hover{background:var(--b2);color:var(--t1)}
+.dropdown{position:absolute;top:calc(100% + 5px);left:0;right:0;background:var(--s1);border:1px solid var(--b2);border-radius:var(--r);z-index:500;overflow:hidden;box-shadow:0 16px 48px rgba(0,0,0,.8);max-height:300px;overflow-y:auto}
+.dropdown::-webkit-scrollbar{display:none}
+.ditem{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid var(--b1);cursor:pointer;transition:background .1s}
+.ditem:last-child{border-bottom:none}
+.ditem:hover,.ditem:active{background:var(--s3)}
+.dname{font-size:13px;font-weight:600;color:var(--t1)}
+.dtags{display:flex;gap:3px;margin-top:2px;flex-wrap:wrap}
+.dtag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;color:#fff}
+.dixtag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:#2A2200;color:#C8A800;border:1px solid #4A3900;margin-left:auto;flex-shrink:0}
+.sbtn{width:100%;margin-top:12px;background:var(--acc);color:var(--bg);border:none;border-radius:var(--r);padding:14px;font-size:15px;font-weight:800;font-family:'Syne',sans-serif;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:-.1px}
+.sbtn:hover{background:var(--acc2)}
+.sbtn:disabled{background:var(--s3);color:var(--t3);cursor:not-allowed}
+.sec{padding:16px 18px 4px}
+.stitle{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:11px}
+.chrow{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin:0 -18px;padding-left:18px;padding-right:18px}
+.chrow::-webkit-scrollbar{display:none}
+.chip{background:var(--s2);border:1px solid var(--b2);border-radius:50px;padding:8px 13px;font-size:11px;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--t2);transition:all .15s;flex-shrink:0}
+.chip:hover{border-color:var(--acc);color:var(--t1)}
+.chip.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.rchip{background:var(--s2);border:1px solid var(--b2);border-radius:var(--r);padding:11px 13px;cursor:pointer;min-width:175px;transition:border-color .15s;flex-shrink:0}
+.rchip:hover{border-color:var(--acc)}
+.card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden}
+.crow{display:flex;align-items:center;gap:11px;padding:12px 16px;border-bottom:1px solid var(--b1);cursor:pointer;transition:background .1s}
+.crow:last-child{border-bottom:none}
+.crow:hover{background:var(--s3)}
+.stgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.stcard{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:10px 12px;display:flex;align-items:center;gap:8px}
+.qsgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.qscard{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:13px 9px;text-align:center}
+.rhero{background:var(--s1);padding:13px 18px 20px;border-bottom:1px solid var(--b1)}
+.backbtn{background:none;border:none;color:var(--t2);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;margin-bottom:12px;padding:0;transition:color .15s}
+.backbtn:hover{color:var(--t1)}
+.rstats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:14px}
+.rstat{background:var(--s3);border-radius:var(--r);padding:10px 5px;text-align:center}
+.seghdr{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.segcirc{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ixtag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;background:#2A2200;color:#C8A800;border:1px solid #4A3900;margin-left:auto;flex-shrink:0}
+.strow{display:flex;align-items:stretch;gap:11px;cursor:pointer;padding-right:4px}
+.strow:hover .stname{color:var(--acc)}
+.trackcol{width:20px;display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.trackline{width:3px;flex:1;opacity:.3}
+.trackdot{width:11px;height:11px;border-radius:50%;flex-shrink:0;z-index:1;border:2.5px solid currentColor}
+.trackdot.big{width:16px;height:16px;border-width:3px}
+.trackdot.filled{background:currentColor}
+.stinfo{flex:1;padding:9px 0;border-bottom:1px solid var(--b1)}
+.strow:last-child .stinfo{border-bottom:none}
+.stname{font-size:13px;font-weight:500;color:var(--t1);transition:color .15s}
+.stname.bold{font-weight:800}
+.favbtn{background:none;border:none;font-size:16px;padding:9px 4px;cursor:pointer;color:var(--t3);transition:color .15s;align-self:center;line-height:1}
+.favbtn.on{color:#FFB300}
+.sthero{background:var(--s1);padding:13px 18px 22px;border-bottom:1px solid var(--b1)}
+.stname2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:10px}
+.tagrow{display:flex;flex-wrap:wrap;gap:5px}
+.ltag{padding:4px 11px;border-radius:50px;font-size:10px;font-weight:700;color:#fff}
+.ixtag2{background:#2A2200;color:#C8A800;border:1px solid #4A3900;padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700}
+.termtag{background:var(--s3);color:var(--t1);padding:4px 10px;border-radius:50px;font-size:10px;font-weight:700}
+.zonetag{background:var(--s3);color:var(--t3);padding:4px 8px;border-radius:50px;font-size:10px;font-weight:600}
+.facgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.faccard{background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:12px 12px;display:flex;align-items:center;gap:9px}
+.faccard.off{opacity:.3}
+.mapst{display:flex;align-items:stretch;gap:11px;cursor:pointer}
+.mapst:hover .mapname{color:var(--acc)}
+.maptcol{width:22px;display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.maptline{width:4px;flex:1;opacity:.3}
+.maptdot{width:13px;height:13px;border-radius:50%;flex-shrink:0;border:3px solid currentColor;z-index:1}
+.maptdot.big{width:17px;height:17px;border-width:3.5px}
+.maptdot.filled{background:currentColor}
+.mapinfo{flex:1;padding:9px 0;border-bottom:1px solid var(--b1)}
+.mapst:last-child .mapinfo{border-bottom:none}
+.mapname{font-size:13px;font-weight:500;color:var(--t1);transition:color .15s}
+.mapname.bold{font-weight:800}
+.alertcard{border-radius:var(--r);padding:13px 14px;margin-bottom:9px;display:flex;gap:10px;border:1px solid}
+.ftable{width:100%;border-collapse:collapse}
+.fth{font-size:10px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.4px;padding-bottom:7px;border-bottom:2px solid var(--b1);text-align:left}
+.fth:not(:first-child){text-align:center}
+.ftd{padding:9px 0;font-size:13px;border-bottom:1px solid var(--b1)}
+.ftd:not(:first-child){text-align:center;font-weight:700}
+.passrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--b1)}
+.passrow:last-child{border-bottom:none}
+.crowdbtn{flex:1;background:var(--s3);border:1.5px solid var(--b1);border-radius:var(--r);padding:9px 5px;font-size:10px;font-weight:700;font-family:'DM Sans',sans-serif;color:var(--t2);cursor:pointer;text-align:center;transition:all .15s}
+.crowdbtn.on{border-color:var(--acc);color:var(--acc);background:rgba(232,245,90,.07)}
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--s2);border:1px solid var(--b2);color:var(--t1);border-radius:50px;padding:9px 20px;font-size:12px;font-weight:600;z-index:9999;white-space:nowrap;box-shadow:0 6px 30px rgba(0,0,0,.7);opacity:0;transition:all .22s;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.ob{position:absolute;inset:0;background:var(--bg);z-index:1000;display:flex;flex-direction:column}
+.obb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 28px;text-align:center}
+.obn{width:100%;background:var(--acc);color:var(--bg);border:none;border-radius:var(--r);padding:15px;font-size:15px;font-weight:800;font-family:'Syne',sans-serif;cursor:pointer;transition:background .15s}
+.obn:hover{background:var(--acc2)}
+.obsk{width:100%;background:none;border:none;color:var(--t3);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;padding:9px;margin-top:5px}
+.obdot{height:5px;border-radius:3px;background:var(--b2);transition:all .25s;display:inline-block}
+.obdot.on{width:18px;background:var(--acc)}
+.obdot:not(.on){width:5px}
+.smarttip{border-radius:var(--r);padding:10px 13px;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start;border:1px solid}
+.itag{display:inline-flex;align-items:center;font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:#2A2200;color:#C8A800;border:1px solid #4A3900}
+.emptystate{text-align:center;padding:30px 18px;color:var(--t3)}
+/* No results */
+.noresult{padding:12px 14px;font-size:13px;color:var(--t3);text-align:center}
+/* Highlight match */
+.match{color:var(--acc);font-weight:800}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes sp180{0%{transform:rotate(0deg)}50%{transform:rotate(90deg) scale(1.1)}100%{transform:rotate(180deg)}}
+@keyframes su{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.au{animation:su .2s ease both}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="ob" id="ob">
+    <div class="obb" id="ob-body"></div>
+    <div style="display:flex;justify-content:center;gap:5px;padding:13px 0" id="ob-dots"></div>
+    <div style="padding:18px 22px 34px">
+      <button class="obn" id="ob-next">Next →</button>
+      <button class="obsk" id="ob-skip">Skip</button>
+    </div>
+  </div>
+  <div class="tb">
+    <div class="tb-logo">
+      <div class="tb-ic">🚇</div>
+      <span class="tb-nm">MetroPulse</span>
+    </div>
+    <div class="tb-st"><div class="tb-dot"></div><span id="tbtime">Delhi</span></div>
+  </div>
+  <div class="sw" id="sw">
+    <div id="s-home"></div>
+    <div id="s-route" style="display:none"></div>
+    <div id="s-station" style="display:none"></div>
+    <div id="s-map" style="display:none"></div>
+    <div id="s-alerts" style="display:none"></div>
+    <div id="s-fares" style="display:none"></div>
+    <div id="s-saved" style="display:none"></div>
+  </div>
+  <div class="bn">
+    <button class="nb on" data-s="home" onclick="nav('home')"><span style="font-size:19px;line-height:1">🏠</span><span>Home</span></button>
+    <button class="nb" data-s="map" onclick="nav('map')"><span style="font-size:19px;line-height:1">🗺️</span><span>Lines</span></button>
+    <button class="nb" data-s="alerts" onclick="nav('alerts')"><span style="font-size:19px;line-height:1">🔔</span><span>Alerts</span></button>
+    <button class="nb" data-s="fares" onclick="nav('fares')"><span style="font-size:16px;font-weight:800;line-height:1.2">₹</span><span>Fares</span></button>
+    <button class="nb" data-s="saved" onclick="nav('saved')"><span style="font-size:19px;line-height:1">⭐</span><span>Saved</span></button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+// ══════════════════════════════════════════════
+// METRO DATA
+// ══════════════════════════════════════════════
+const LINES={
+  1:{id:1,n:"Red Line",    c:"#E41E26",s:"RL"},
+  2:{id:2,n:"Yellow Line", c:"#C8A800",s:"YL"},
+  3:{id:3,n:"Blue Line",   c:"#0072CE",s:"BL"},
+  4:{id:4,n:"Green Line",  c:"#00933B",s:"GL"},
+  5:{id:5,n:"Violet Line", c:"#8F2D56",s:"VL"},
+  6:{id:6,n:"Pink Line",   c:"#D94F9B",s:"PL"},
+  7:{id:7,n:"Magenta Line",c:"#7B1FA2",s:"ML"},
+  8:{id:8,n:"Orange Line", c:"#E65100",s:"OL"}
+};
+
+// [id, name, lines[], interchange, parking, lifts, toilets, terminal, zone]
+const RAW=[
+  // RED LINE
+  [101,"Rithala",[1],0,1,1,1,1,1],[102,"Rohini West",[1],0,0,1,0,0,1],
+  [103,"Rohini East",[1],0,0,1,0,0,1],[104,"Pitampura",[1],0,1,1,1,0,1],
+  [105,"Netaji Subhash Place",[1,6],1,1,1,1,0,1],[106,"Kohat Enclave",[1],0,0,1,0,0,1],
+  [107,"Pratap Nagar",[1],0,0,1,0,0,1],[108,"Welcome",[1,5],1,0,1,1,0,2],
+  [109,"Seelampur",[1],0,0,1,0,0,2],[110,"Shastri Park",[1],0,0,1,0,0,2],
+  [111,"Kashmere Gate",[1,2,5],1,1,1,1,0,1],[112,"Tis Hazari",[1],0,0,1,1,0,1],
+  [113,"Pul Bangash",[1],0,0,1,0,0,1],[114,"Inderlok",[1,4],1,0,1,1,0,1],
+  [115,"Kanhaiya Nagar",[1],0,0,1,0,0,1],[116,"Keshav Puram",[1],0,0,1,0,0,1],
+  [117,"Paschim Vihar East",[1],0,0,1,0,0,2],[118,"Paschim Vihar West",[1],0,0,1,0,0,2],
+  [119,"Peeragarhi",[1],0,1,1,1,0,2],[120,"Mundka",[1],0,1,1,1,0,3],
+  [121,"Bahadurgarh City",[1],0,1,1,1,0,3],[122,"Shaheed Sthal",[1],0,1,1,1,1,3],
+  // YELLOW LINE
+  [201,"Jahangirpuri",[2],0,1,1,1,1,1],[202,"Adarsh Nagar",[2],0,0,1,0,0,1],
+  [203,"Azadpur",[2,6],1,1,1,1,0,1],[204,"Model Town",[2],0,0,1,0,0,1],
+  [205,"GTB Nagar",[2],0,0,1,0,0,1],[206,"Vishwavidyalaya",[2],0,0,1,1,0,1],
+  [207,"Vidhan Sabha",[2],0,0,1,0,0,1],[208,"Civil Lines",[2],0,0,1,0,0,1],
+  // 111 = Kashmere Gate (interchange, already defined)
+  [209,"Chandni Chowk",[2],0,0,1,1,0,1],[210,"Chawri Bazar",[2],0,0,1,0,0,1],
+  [211,"New Delhi",[2,8],1,0,1,1,0,1],[212,"Rajiv Chowk",[2,3],1,0,1,1,0,1],
+  [213,"Patel Chowk",[2],0,0,1,0,0,1],[214,"Central Secretariat",[2,5],1,0,1,1,0,1],
+  [215,"Udyog Bhawan",[2],0,0,1,0,0,1],[216,"Lok Kalyan Marg",[2],0,0,1,0,0,1],
+  [217,"Jor Bagh",[2],0,0,1,0,0,1],[218,"INA",[2,6],1,1,1,1,0,1],
+  [219,"AIIMS",[2],0,0,1,1,0,1],[220,"Green Park",[2],0,0,1,0,0,1],
+  [221,"Hauz Khas",[2,6],1,0,1,1,0,2],[222,"Malviya Nagar",[2],0,0,1,0,0,2],
+  [223,"Saket",[2],0,1,1,1,0,2],[224,"Qutub Minar",[2],0,1,1,1,0,2],
+  [225,"Chhattarpur",[2],0,1,1,1,0,2],[226,"Sultanpur",[2],0,0,1,0,0,2],
+  [227,"Ghitorni",[2],0,0,1,0,0,2],[228,"Arjan Garh",[2],0,1,1,1,0,3],
+  [229,"Guru Dronacharya",[2],0,0,1,0,0,3],[230,"Sikanderpur",[2,6],1,1,1,1,0,3],
+  [231,"MG Road",[2],0,0,1,0,0,3],[232,"IFFCO Chowk",[2],0,0,1,0,0,3],
+  [233,"HUDA City Centre",[2],0,1,1,1,1,3],
+  // BLUE LINE
+  [301,"Dwarka Sector 21",[3,8],1,1,1,1,1,3],[302,"Dwarka Sector 9",[3],0,0,1,0,0,3],
+  [303,"Dwarka Sector 10",[3],0,0,1,0,0,3],[304,"Dwarka Sector 11",[3],0,0,1,0,0,3],
+  [305,"Dwarka Sector 12",[3],0,0,1,0,0,3],[306,"Dwarka",[3],0,1,1,1,0,2],
+  [307,"Dwarka Mor",[3],0,0,1,0,0,2],[308,"Nawada",[3],0,0,1,0,0,2],
+  [309,"Uttam Nagar West",[3],0,0,1,0,0,2],[310,"Uttam Nagar East",[3],0,0,1,0,0,2],
+  [311,"Janakpuri West",[3],0,1,1,1,0,2],[312,"Janakpuri East",[3],0,0,1,0,0,2],
+  [313,"Tilak Nagar",[3],0,0,1,0,0,2],[314,"Subhash Nagar",[3],0,0,1,0,0,2],
+  [315,"Tagore Garden",[3],0,0,1,0,0,2],[316,"Rajouri Garden",[3,6],1,0,1,1,0,1],
+  [317,"Ramesh Nagar",[3],0,0,1,0,0,1],[318,"Moti Nagar",[3],0,0,1,0,0,1],
+  [319,"Kirti Nagar",[3,4],1,0,1,1,0,1],[320,"Shadipur",[3],0,0,1,0,0,1],
+  [321,"Patel Nagar",[3],0,0,1,0,0,1],[322,"Rajendra Place",[3],0,0,1,0,0,1],
+  [323,"Karol Bagh",[3],0,0,1,1,0,1],[324,"Jhandewalan",[3],0,0,1,0,0,1],
+  [325,"R K Ashram Marg",[3],0,0,1,0,0,1],
+  // 212 Rajiv Chowk already defined
+  [326,"Mandi House",[3,5],1,0,1,1,0,1],[327,"Supreme Court",[3],0,0,1,0,0,1],
+  [328,"Indraprastha",[3],0,0,1,0,0,1],[329,"Yamuna Bank",[3],0,1,1,1,0,2],
+  [330,"Laxmi Nagar",[3],0,0,1,0,0,2],[331,"Nirman Vihar",[3],0,0,1,0,0,2],
+  [332,"Preet Vihar",[3],0,0,1,0,0,2],[333,"Karkardooma",[3],0,0,1,0,0,2],
+  [334,"Anand Vihar ISBT",[3,5],1,1,1,1,0,2],[335,"Vaishali",[3],0,1,1,1,1,3],
+  [336,"Noida Sector 15",[3],0,0,1,0,0,3],[337,"Noida Sector 16",[3],0,0,1,0,0,3],
+  [338,"Noida Sector 18",[3],0,1,1,1,0,3],[339,"Botanical Garden",[3],0,1,1,1,0,3],
+  [340,"Noida City Centre",[3],0,1,1,1,0,3],[341,"Noida Electronic City",[3],0,1,1,1,1,3],
+  // VIOLET LINE
+  [501,"Lal Quila",[5],0,0,1,1,0,1],[502,"Jama Masjid",[5],0,0,1,0,0,1],
+  [503,"Delhi Gate",[5],0,0,1,0,0,1],[504,"ITO",[5],0,0,1,1,0,1],
+  // 326 Mandi House already defined
+  // 214 Central Secretariat already defined
+  [505,"Khan Market",[5],0,0,1,1,0,1],[506,"JLN Stadium",[5],0,0,1,1,0,1],
+  [507,"Jangpura",[5],0,0,1,0,0,1],[508,"Lajpat Nagar",[5,6],1,0,1,1,0,1],
+  [509,"Moolchand",[5],0,0,1,0,0,1],[510,"Kailash Colony",[5],0,0,1,0,0,2],
+  [511,"Nehru Place",[5],0,0,1,1,0,2],[512,"Kalkaji Mandir",[5,6],1,0,1,1,0,2],
+  [513,"Govind Puri",[5],0,0,1,0,0,2],[514,"Okhla",[5],0,0,1,0,0,2],
+  [515,"Sarita Vihar",[5],0,0,1,0,0,2],[516,"Mohan Estate",[5],0,0,1,0,0,3],
+  [517,"Tughlakabad",[5],0,0,1,0,0,3],[518,"Badarpur Border",[5],0,0,1,0,0,3],
+  [519,"Old Faridabad",[5],0,0,1,1,0,3],[520,"Escorts Mujesar",[5],0,0,1,0,0,3],
+  [521,"Raja Nahar Singh",[5],0,1,1,1,1,3],
+  // ORANGE LINE (Airport Express)
+  [801,"New Delhi (AE)",[8],0,0,1,1,0,1],[802,"Shivaji Stadium",[8],0,0,1,1,0,1],
+  [803,"Dhaula Kuan",[8],0,0,1,1,0,1],[804,"IGI Airport T3",[8],0,1,1,1,0,1],
+  [805,"Aerocity",[8],0,0,1,1,0,1]
+];
+
+// Build station map (dedup by id, last wins for shared stations)
+const SM={};
+RAW.forEach(r=>{
+  if(!SM[r[0]]){
+    SM[r[0]]={id:r[0],name:r[1],lines:r[2],ix:!!r[3],pk:!!r[4],lf:!!r[5],to:!!r[6],tm:!!r[7],zn:r[8]};
+  }
+});
+// Patch shared stations with all lines
+[[111,[1,2,5]],[212,[2,3]],[214,[2,5]],[326,[3,5]],[334,[3,5]],[108,[1,5]],[203,[2,6]],[218,[2,6]],[221,[2,6]],[230,[2,6]],[316,[3,6]],[319,[3,4]],[105,[1,6]],[508,[5,6]],[512,[5,6]],[211,[2,8]],[301,[3,8]]].forEach(([id,lines])=>{if(SM[id])SM[id].lines=lines;});
+// Mark interchanges
+[111,212,214,326,334,108,203,218,221,230,316,319,105,508,512,211,301].forEach(id=>{if(SM[id])SM[id].ix=true;});
+
+const ALL_ST=Object.values(SM).sort((a,b)=>a.name.localeCompare(b.name));
+
+// Line sequences (order matters for BFS)
+const LINE_SEQ={
+  1:[101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122],
+  2:[201,202,203,204,205,206,207,208,111,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233],
+  3:[301,302,303,304,305,306,307,308,309,310,311,312,313,314,315,316,317,318,319,320,321,322,323,324,325,212,326,327,328,329,330,331,332,333,334,335,336,337,338,339,340,341],
+  5:[111,501,502,503,504,326,214,505,506,507,508,509,510,511,512,513,514,515,516,517,518,519,520,521],
+  8:[211,801,802,803,301,804,805]
+};
+
+const FARE_SLABS=[
+  {a:1,b:2,t:10,s:9},{a:3,b:5,t:20,s:18},{a:6,b:9,t:30,s:27},
+  {a:10,b:14,t:40,s:36},{a:15,b:19,t:50,s:45},{a:20,b:99,t:60,s:54}
+];
+
+const POPULAR=[
+  {f:212,t:233,l:"Rajiv Chowk → HUDA City Centre",fr:"Most searched"},
+  {f:211,t:341,l:"New Delhi → Noida Electronic City",fr:"Daily commute"},
+  {f:111,t:214,l:"Kashmere Gate → Central Secretariat",fr:"Govt corridor"},
+  {f:301,t:212,l:"Dwarka Sec 21 → Rajiv Chowk",fr:"Popular"},
+  {f:101,t:219,l:"Rithala → AIIMS",fr:"Medical route"},
+  {f:221,t:212,l:"Hauz Khas → Rajiv Chowk",fr:"Shopping"},
+  {f:201,t:233,l:"Jahangirpuri → HUDA City Centre",fr:"Full Yellow"},
+  {f:334,t:212,l:"Anand Vihar → Rajiv Chowk",fr:"East Delhi"}
+];
+
+const ALERTS_DATA=[
+  {li:2,tp:"info",   m:"Yellow Line: Normal service on all stations.",tm:"10:30 AM"},
+  {li:3,tp:"warning",m:"Blue Line: 5–8 min delay between Dwarka Sec 21 and Rajouri Garden due to track maintenance.",tm:"11:15 AM"},
+  {li:1,tp:"success",m:"Red Line: Fully restored. Earlier signal fault has been cleared.",tm:"9:45 AM"},
+  {li:5,tp:"info",   m:"Violet Line: Frequency increased to every 3 min during peak hours.",tm:"8:00 AM"},
+  {li:8,tp:"info",   m:"Airport Express: Normal operations. Check-in at New Delhi & Shivaji Stadium stations.",tm:"7:00 AM"}
+];
+
+// ══════════════════════════════════════════════
+// BFS ROUTE ENGINE
+// ══════════════════════════════════════════════
+let GRAPH=null;
+function buildGraph(){
+  if(GRAPH) return GRAPH;
+  GRAPH={};
+  Object.entries(LINE_SEQ).forEach(([lid,seq])=>{
+    const lineId=parseInt(lid);
+    for(let i=0;i<seq.length-1;i++){
+      const a=seq[i],b=seq[i+1];
+      if(!GRAPH[a])GRAPH[a]=[];
+      if(!GRAPH[b])GRAPH[b]=[];
+      GRAPH[a].push({id:b,li:lineId});
+      GRAPH[b].push({id:a,li:lineId});
+    }
+  });
+  return GRAPH;
+}
+
+function findRoute(fromId,toId){
+  if(fromId===toId) return null;
+  const g=buildGraph();
+  const q=[{id:fromId,path:[fromId],li:null,ix:0,lh:[null]}];
+  const vis=new Set([fromId]);
+  while(q.length){
+    const cur=q.shift();
+    for(const nb of(g[cur.id]||[])){
+      if(vis.has(nb.id)) continue;
+      vis.add(nb.id);
+      const changed=cur.li!==null&&cur.li!==nb.li;
+      const next={id:nb.id,path:[...cur.path,nb.id],li:nb.li,ix:cur.ix+(changed?1:0),lh:[...cur.lh,nb.li]};
+      if(nb.id===toId) return buildResult(next);
+      q.push(next);
+    }
+  }
+  return null;
+}
+
+function buildResult(r){
+  const segs=[];
+  let st=0,cl=r.lh[1];
+  for(let i=2;i<=r.path.length;i++){
+    const l=(i<r.lh.length?r.lh[i]:r.lh[r.lh.length-1]);
+    if(l!==cl||i===r.path.length){
+      const ld=LINES[cl]||{n:"Unknown",c:"#888"};
+      segs.push({li:cl,ln:ld.n,lc:ld.c,stations:r.path.slice(st,i)});
+      st=i-1; cl=l;
+    }
+  }
+  const stops=r.path.length-1;
+  const slab=FARE_SLABS.find(f=>stops>=f.a&&stops<=f.b)||FARE_SLABS[FARE_SLABS.length-1];
+  return{path:r.path,segs,ix:r.ix,stops,ft:slab.t,fs:slab.s,time:stops*2+r.ix*3};
+}
+
+// ══════════════════════════════════════════════
+// APP STATE
+// ══════════════════════════════════════════════
+const S={
+  screen:"home",
+  fromSt:null,toSt:null,fromQ:"",toQ:"",
+  fromDD:false,toDD:false,
+  routeResult:null,selStation:null,
+  activeLineMap:2,
+  favs:[],recents:[],crowd:{},
+  fcFrom:null,fcTo:null,fcFromQ:"",fcToQ:"",
+  fcFromDD:false,fcToDD:false,fcResult:null
+};
+
+function persist(){
+  try{sessionStorage.setItem("mp3",JSON.stringify({favs:S.favs,recents:S.recents,crowd:S.crowd}));}catch(e){}
+}
+(function loadPersist(){
+  try{const d=sessionStorage.getItem("mp3");if(d){const p=JSON.parse(d);S.favs=p.favs||[];S.recents=p.recents||[];S.crowd=p.crowd||{};}}catch(e){}
+})();
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const isPeak=()=>{const h=new Date().getHours();return(h>=8&&h<10)||(h>=17&&h<20);};
+const timeFmt=()=>new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
+const dateFmt=()=>new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});
+
+let _tt=null;
+function toast(m,dur){
+  const el=document.getElementById("toast");
+  if(_tt)clearTimeout(_tt);
+  el.textContent=m; el.classList.add("on");
+  _tt=setTimeout(()=>el.classList.remove("on"),dur||2400);
+}
+
+// Highlight matched text in dropdown
+function highlight(text,q){
+  if(!q) return esc(text);
+  const i=text.toLowerCase().indexOf(q.toLowerCase());
+  if(i<0) return esc(text);
+  return esc(text.slice(0,i))+'<span class="match">'+esc(text.slice(i,i+q.length))+'</span>'+esc(text.slice(i+q.length));
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+const ALL_SCREENS=["home","route","station","map","alerts","fares","saved"];
+
+function nav(name,skipRender){
+  ALL_SCREENS.forEach(s=>{document.getElementById("s-"+s).style.display=(s===name?"block":"none");});
+  document.querySelectorAll(".nb").forEach(b=>{
+    b.classList.toggle("on",
+      b.dataset.s===name||
+      (name==="route"&&b.dataset.s==="home")||
+      (name==="station"&&b.dataset.s==="map")
+    );
+  });
+  S.screen=name;
+  if(!skipRender){
+    const el=document.getElementById("s-"+name);
+    el.classList.remove("au"); void el.offsetWidth; el.classList.add("au");
+    ({home:renderHome,route:renderRoute,station:renderStation,map:renderMap,alerts:renderAlerts,fares:renderFares,saved:renderSaved})[name]?.();
+  }
+  document.getElementById("sw").scrollTop=0;
+}
+
+// ══════════════════════════════════════════════
+// HOME SCREEN
+// ══════════════════════════════════════════════
+function renderHome(){
+  const pk=isPeak();
+  const popHtml=POPULAR.map(p=>`
+    <div class="rchip" onclick="homePickPop(${p.f},${p.t})">
+      <div style="font-size:10px;color:var(--t3);margin-bottom:3px;font-weight:600">${p.fr}</div>
+      <div style="font-size:12px;font-weight:700;color:var(--t1);line-height:1.4">${esc(p.l)}</div>
+    </div>`).join("");
+
+  const statHtml=Object.values(LINES).slice(0,6).map(l=>{
+    const w=ALERTS_DATA.find(a=>a.li===l.id&&a.tp==="warning");
+    return`<div class="stcard">
+      <div style="width:9px;height:9px;border-radius:50%;background:${l.c};flex-shrink:0"></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:${l.c}">${l.n}</div>
+        <div style="font-size:9px;font-weight:700;color:${w?"#FF9800":"#4CAF50"}">${w?"⚠ Delay":"● Normal"}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  const recHtml=S.recents.length>0?`
+    <div class="sec">
+      <div class="stitle">Recent searches</div>
+      <div class="card">
+        ${S.recents.slice(0,4).map(r=>`
+          <div class="crow" onclick="homePickRecent(${r.fid},${r.tid})">
+            <span style="font-size:17px;color:var(--t3)">🕑</span>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:700">${esc(r.fn)} → ${esc(r.tn)}</div>
+              <div style="font-size:11px;color:var(--t3)">${esc(r.tm)}</div>
+            </div>
+            <span style="color:var(--t3);font-size:14px">›</span>
+          </div>`).join("")}
+      </div>
+    </div>`:"";;
+
+  document.getElementById("s-home").innerHTML=`
+    <div class="hero">
+      <div class="hero-h">Plan your journey</div>
+      <div class="hero-m">
+        <span>${dateFmt()}</span>
+        <span style="color:${pk?"var(--acc)":"#4CAF50"};font-weight:700">${pk?"⚡ Peak hours":"● Off-peak"}</span>
+      </div>
+      <div class="scard" id="home-scard">
+        <div class="iw" style="margin-bottom:0" id="home-from-wrap">
+          <span class="sicon" id="from-icon" style="font-size:14px">◉</span>
+          <input class="sfield" id="from-inp" placeholder="From — search any station" autocomplete="off" spellcheck="false"/>
+          <button class="clearbtn" id="from-clear" style="display:none" onclick="homeClear('from')">✕</button>
+          <div class="dropdown" id="from-dd" style="display:none"></div>
+        </div>
+        <div class="divrow">
+          <div class="divline"></div>
+          <button class="swapbtn" id="swap-btn" onclick="homeSwap()">⇅</button>
+          <div class="divline"></div>
+        </div>
+        <div class="iw" style="margin-bottom:0" id="home-to-wrap">
+          <span class="sicon" id="to-icon" style="font-size:11px">◼</span>
+          <input class="sfield" id="to-inp" placeholder="To — search any station" autocomplete="off" spellcheck="false"/>
+          <button class="clearbtn" id="to-clear" style="display:none" onclick="homeClear('to')">✕</button>
+          <div class="dropdown" id="to-dd" style="display:none"></div>
+        </div>
+      </div>
+      <button class="sbtn" id="search-btn" onclick="homeSearch()">Select stations above</button>
+    </div>
+    <div class="sec">
+      <div class="stitle">Popular routes</div>
+      <div class="chrow">${popHtml}</div>
+    </div>
+    ${recHtml}
+    <div class="sec">
+      <div class="stitle">Line status</div>
+      <div class="stgrid">${statHtml}</div>
+    </div>
+    <div class="sec">
+      <div class="stitle">Quick info</div>
+      <div class="qsgrid">
+        <div class="qscard"><div style="font-size:22px;margin-bottom:5px">🕐</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800">5:30 AM</div><div style="font-size:10px;color:var(--t3);margin-top:2px">First train</div></div>
+        <div class="qscard"><div style="font-size:22px;margin-bottom:5px">🕚</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800">11:30 PM</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Last train</div></div>
+        <div class="qscard"><div style="font-size:22px;margin-bottom:5px">🚇</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800">8 Lines</div><div style="font-size:10px;color:var(--t3);margin-top:2px">280+ stations</div></div>
+      </div>
+    </div>
+    <div style="height:14px"></div>`;
+
+  // Wire up after DOM built
+  homeWireInputs();
+  homeRefreshUI();
+}
+
+function homeWireInputs(){
+  const fi=document.getElementById("from-inp");
+  const ti=document.getElementById("to-inp");
+  if(!fi||!ti) return;
+
+  fi.value=S.fromQ;
+  ti.value=S.toQ;
+
+  fi.addEventListener("input",function(){
+    S.fromQ=this.value; S.fromSt=null;
+    homeRefreshDD("from"); homeRefreshUI();
+  });
+  ti.addEventListener("input",function(){
+    S.toQ=this.value; S.toSt=null;
+    homeRefreshDD("to"); homeRefreshUI();
+  });
+  fi.addEventListener("focus",function(){
+    S.fromDD=true; homeRefreshDD("from");
+  });
+  ti.addEventListener("focus",function(){
+    S.toDD=true; homeRefreshDD("to");
+  });
+  fi.addEventListener("blur",function(){
+    // Delay to allow mousedown on dropdown item to fire first
+    setTimeout(()=>{S.fromDD=false; const d=document.getElementById("from-dd"); if(d)d.style.display="none";},220);
+  });
+  ti.addEventListener("blur",function(){
+    setTimeout(()=>{S.toDD=false; const d=document.getElementById("to-dd"); if(d)d.style.display="none";},220);
+  });
+}
+
+function homeRefreshDD(field){
+  const q=(field==="from"?S.fromQ:S.toQ).toLowerCase().trim();
+  const ddEl=document.getElementById(field==="from"?"from-dd":"to-dd");
+  if(!ddEl) return;
+  const show=field==="from"?S.fromDD:S.toDD;
+  if(!show||q.length===0){ddEl.style.display="none"; return;}
+
+  const results=ALL_ST.filter(s=>s.name.toLowerCase().includes(q)).slice(0,9);
+  if(!results.length){
+    ddEl.innerHTML=`<div class="noresult">No station found for "${esc(q)}"</div>`;
+    ddEl.style.display="block"; return;
+  }
+  ddEl.innerHTML=results.map(s=>`
+    <div class="ditem" onmousedown="homePick('${field}',${s.id})">
+      <span style="font-size:16px;color:var(--t3)">🚉</span>
+      <div style="flex:1">
+        <div class="dname">${highlight(s.name,field==="from"?S.fromQ:S.toQ)}</div>
+        <div class="dtags">
+          ${s.lines.map(l=>`<span class="dtag" style="background:${LINES[l]?.c}">${LINES[l]?.s}</span>`).join("")}
+          ${s.ix?`<span class="dtag" style="background:#2A2200;color:#C8A800;border:1px solid #4A3900">⇄</span>`:""}
+          <span class="dtag" style="background:var(--s3);color:var(--t3)">Z${s.zn}</span>
+        </div>
+      </div>
+    </div>`).join("");
+  ddEl.style.display="block";
+}
+
+function homePick(field,id){
+  const st=SM[id]; if(!st) return;
+  if(field==="from"){
+    S.fromSt=st; S.fromQ=st.name;
+    const inp=document.getElementById("from-inp");
+    if(inp) inp.value=st.name;
+    const dd=document.getElementById("from-dd"); if(dd) dd.style.display="none";
+  } else {
+    S.toSt=st; S.toQ=st.name;
+    const inp=document.getElementById("to-inp");
+    if(inp) inp.value=st.name;
+    const dd=document.getElementById("to-dd"); if(dd) dd.style.display="none";
+  }
+  homeRefreshUI();
+  // Auto-focus other field if empty
+  if(field==="from"&&!S.toSt) setTimeout(()=>document.getElementById("to-inp")?.focus(),50);
+}
+
+function homeClear(field){
+  if(field==="from"){S.fromSt=null;S.fromQ="";const inp=document.getElementById("from-inp");if(inp){inp.value="";inp.focus();}}
+  else{S.toSt=null;S.toQ="";const inp=document.getElementById("to-inp");if(inp){inp.value="";inp.focus();}}
+  homeRefreshUI();
+}
+
+function homeSwap(){
+  const tmp=S.fromSt; S.fromSt=S.toSt; S.toSt=tmp;
+  const tq=S.fromQ; S.fromQ=S.toQ; S.toQ=tq;
+  const fi=document.getElementById("from-inp"); if(fi) fi.value=S.fromQ;
+  const ti=document.getElementById("to-inp"); if(ti) ti.value=S.toQ;
+  const sb=document.getElementById("swap-btn");
+  if(sb){sb.classList.add("spin"); setTimeout(()=>sb.classList.remove("spin"),350);}
+  homeRefreshUI();
+}
+
+function homePickPop(fid,tid){
+  S.fromSt=SM[fid]; S.toSt=SM[tid];
+  S.fromQ=SM[fid].name; S.toQ=SM[tid].name;
+  const fi=document.getElementById("from-inp"); if(fi) fi.value=S.fromQ;
+  const ti=document.getElementById("to-inp"); if(ti) ti.value=S.toQ;
+  homeRefreshUI();
+  // Small bounce to confirm
+  toast("✓ Route loaded — tap Find Route");
+}
+
+function homePickRecent(fid,tid){
+  S.fromSt=SM[fid]; S.toSt=SM[tid];
+  S.fromQ=SM[fid].name; S.toQ=SM[tid].name;
+  const fi=document.getElementById("from-inp"); if(fi) fi.value=S.fromQ;
+  const ti=document.getElementById("to-inp"); if(ti) ti.value=S.toQ;
+  homeRefreshUI();
+}
+
+function homeRefreshUI(){
+  // From icon
+  const fi=document.getElementById("from-icon");
+  if(fi) fi.style.color=S.fromSt?"#4CAF50":"var(--t3)";
+  // To icon
+  const ti=document.getElementById("to-icon");
+  if(ti) ti.style.color=S.toSt?"#E41E26":"var(--t3)";
+  // Clear buttons
+  const fc=document.getElementById("from-clear");
+  if(fc) fc.style.display=S.fromQ.length>0?"flex":"none";
+  const tc=document.getElementById("to-clear");
+  if(tc) tc.style.display=S.toQ.length>0?"flex":"none";
+  // Search button
+  const btn=document.getElementById("search-btn");
+  if(btn){
+    const can=!!(S.fromSt&&S.toSt);
+    btn.disabled=!can;
+    btn.innerHTML=can?`🔍 &nbsp;${esc(S.fromSt.name)} → ${esc(S.toSt.name)}`:"Select stations above";
+  }
+}
+
+function homeSearch(){
+  if(!S.fromSt||!S.toSt){toast("Please select both stations first");return;}
+  if(S.fromSt.id===S.toSt.id){toast("Please choose two different stations");return;}
+  const r=findRoute(S.fromSt.id,S.toSt.id);
+  if(!r){toast("No route found — stations may not be connected");return;}
+  S.routeResult=r;
+  const entry={fid:S.fromSt.id,tid:S.toSt.id,fn:S.fromSt.name,tn:S.toSt.name,tm:timeFmt()};
+  S.recents=[entry,...S.recents.filter(x=>!(x.fid===S.fromSt.id&&x.tid===S.toSt.id))].slice(0,6);
+  persist();
+  nav("route");
+}
+
+// ══════════════════════════════════════════════
+// ROUTE RESULT SCREEN
+// ══════════════════════════════════════════════
+function renderRoute(){
+  const r=S.routeResult;
+  if(!r){nav("home");return;}
+
+  const banner=r.ix===0
+    ?`<div class="smarttip" style="background:rgba(0,147,59,.08);border-color:rgba(0,147,59,.25)"><span style="font-size:16px">✅</span><span style="font-size:13px;color:#4CAF50;line-height:1.5">Direct route — no interchange needed. Stay on the same train all the way!</span></div>`
+    :`<div class="smarttip" style="background:rgba(200,168,0,.07);border-color:rgba(200,168,0,.22)"><span style="font-size:16px">💡</span><span style="font-size:13px;color:#C8A800;line-height:1.5"><b>${r.ix} interchange${r.ix>1?"s":""}</b> required. Follow the line-colour signs on each platform.</span></div>`;
+
+  const segHtml=r.segs.map((seg,si)=>{
+    const isLast=si===r.segs.length-1;
+    const rowsHtml=seg.stations.map((sid,idx)=>{
+      const st=SM[sid]; if(!st) return "";
+      const isFirst=idx===0, isLastSt=idx===seg.stations.length-1;
+      const big=isFirst||isLastSt;
+      const fav=S.favs.includes(sid);
+      return`<div class="strow" onclick="openStation(${sid})">
+        <div class="trackcol" style="color:${seg.lc}">
+          ${!isFirst?`<div class="trackline" style="background:${seg.lc}"></div>`:`<div style="flex:1"></div>`}
+          <div class="trackdot ${big?"big filled":""}"></div>
+          ${!isLastSt?`<div class="trackline" style="background:${seg.lc}"></div>`:`<div style="flex:1"></div>`}
+        </div>
+        <div class="stinfo">
+          <div class="stname ${big?"bold":""}">${esc(st.name)}</div>
+          ${st.ix&&!isFirst&&!isLastSt?`<div style="margin-top:2px"><span class="itag">⇄ Interchange</span></div>`:""}
+        </div>
+        <button class="favbtn ${fav?"on":""}" onclick="event.stopPropagation();toggleFav(${sid})">${fav?"★":"☆"}</button>
+      </div>`;
+    }).join("");
+    return`<div style="margin-bottom:14px">
+      <div class="seghdr">
+        <div class="segcirc" style="background:${seg.lc}">
+          <span style="color:#fff;font-size:11px;font-weight:800;font-family:'Syne',sans-serif">${seg.stations.length-1}</span>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:14px;color:${seg.lc}">${esc(seg.ln)}</div>
+          <div style="font-size:11px;color:var(--t3)">${seg.stations.length-1} stop${seg.stations.length>2?"s":""}</div>
+        </div>
+        ${!isLast?`<span class="ixtag">CHANGE →</span>`:""}
+      </div>
+      <div class="card" style="padding:0 15px">${rowsHtml}</div>
+    </div>`;
+  }).join("");
+
+  const tips=[
+    ["💳","Smart card saves 10% — tap & go, skip the token queue"],
+    ["📱","Screenshot this route before going underground"],
+    ["♿","Reserved coach is car no. 1 on every train"],
+    ["🎒","Use overhead rack — stay clear of doors during rush hour"]
+  ];
+
+  document.getElementById("s-route").innerHTML=`
+    <div class="rhero">
+      <button class="backbtn" onclick="nav('home')">← Back to planner</button>
+      <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;line-height:1.5;color:var(--t1)">
+        ${esc(S.fromSt.name)} <span style="color:var(--t3)">↓</span> ${esc(S.toSt.name)}
+      </div>
+      <div class="rstats">
+        <div class="rstat"><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#4CAF50">₹${r.ft}</div><div style="font-size:9px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.3px">Token</div></div>
+        <div class="rstat"><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#2196F3">₹${r.fs}</div><div style="font-size:9px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.3px">Smart</div></div>
+        <div class="rstat"><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#FF9800">~${r.time}m</div><div style="font-size:9px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.3px">Time</div></div>
+        <div class="rstat"><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:#9C27B0">${r.ix}</div><div style="font-size:9px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.3px">Change</div></div>
+      </div>
+    </div>
+    <div style="padding:16px 18px 0">
+      ${banner}
+      ${segHtml}
+      <div style="background:var(--s2);border:1px solid var(--b1);border-radius:var(--r);padding:14px 15px;margin-bottom:4px">
+        <div style="font-family:'Syne',sans-serif;font-size:12px;font-weight:800;color:var(--t1);margin-bottom:10px">Travel tips</div>
+        ${tips.map((t,i)=>`<div style="display:flex;gap:9px;align-items:flex-start;${i<tips.length-1?"padding-bottom:8px;border-bottom:1px solid var(--b1);margin-bottom:8px":""}"><span style="font-size:14px;flex-shrink:0">${t[0]}</span><span style="font-size:12px;color:var(--t2);line-height:1.5">${t[1]}</span></div>`).join("")}
+      </div>
+      <div style="height:6px"></div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// STATION DETAIL SCREEN
+// ══════════════════════════════════════════════
+function openStation(id){
+  S.selStation=SM[id];
+  nav("station");
+}
+
+function renderStation(){
+  const st=S.selStation; if(!st) return;
+  const fav=S.favs.includes(st.id);
+  const cr=S.crowd[st.id];
+  const facs=[
+    ["🚗","Parking",st.pk],["🛗","Lift / Elevator",st.lf],
+    ["🚻","Toilets",st.to],["💳","Smart Card",true],
+    ["♿","Accessible",true],["📶","Wi-Fi",st.zn===1]
+  ];
+  const sched=[
+    ["Weekday first","5:30 AM"],["Weekday last","11:30 PM"],
+    ["Weekend first","6:00 AM"],["Weekend last","11:00 PM"],
+    ["Peak frequency","Every 3 min"],["Off-peak","Every 5–8 min"]
+  ];
+
+  document.getElementById("s-station").innerHTML=`
+    <div class="sthero">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <button class="backbtn" onclick="nav('map')" style="margin-bottom:0">← Lines</button>
+        <button onclick="toggleFav(${st.id});renderStation()" style="background:none;border:none;font-size:26px;cursor:pointer;color:${fav?"#FFB300":"var(--t3)"};">${fav?"★":"☆"}</button>
+      </div>
+      <div class="stname2">${esc(st.name)}</div>
+      <div class="tagrow">
+        ${st.lines.map(l=>`<span class="ltag" style="background:${LINES[l]?.c}">${LINES[l]?.n}</span>`).join("")}
+        ${st.ix?`<span class="ixtag2">⇄ Interchange</span>`:""}
+        ${st.tm?`<span class="termtag">Terminal</span>`:""}
+        <span class="zonetag">Zone ${st.zn}</span>
+      </div>
+    </div>
+    <div style="padding:16px 18px">
+      <div class="stitle" style="margin-bottom:11px">Facilities</div>
+      <div class="facgrid" style="margin-bottom:14px">
+        ${facs.map(f=>`<div class="faccard ${f[2]?"":"off"}">
+          <span style="font-size:19px">${f[0]}</span>
+          <div><div style="font-size:12px;font-weight:700">${f[1]}</div><div style="font-size:10px;margin-top:1px;color:${f[2]?"#4CAF50":"var(--t3)"}">${f[2]?"Available":"Not available"}</div></div>
+        </div>`).join("")}
+      </div>
+      <div class="card" style="padding:13px 15px;margin-bottom:12px">
+        <div class="stitle" style="margin-bottom:11px">⏱ Train schedule</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0">
+          ${sched.map((s,i,a)=>`<div style="padding:7px 0;border-bottom:${i<a.length-2?"1px solid var(--b1)":"none"}"><div style="font-size:10px;color:var(--t3)">${s[0]}</div><div style="font-size:13px;font-weight:800;margin-top:1px">${s[1]}</div></div>`).join("")}
+        </div>
+      </div>
+      <div class="card" style="padding:13px 15px;margin-bottom:12px">
+        <div class="stitle" style="margin-bottom:5px">👥 Crowd report</div>
+        ${cr?`<div style="font-size:12px;font-weight:700;color:var(--t2);margin-bottom:9px">${{low:"🟢 Low crowd",medium:"🟡 Moderate crowd",high:"🔴 Very crowded"}[cr]}</div>`:""}
+        <div style="font-size:11px;color:var(--t3);margin-bottom:9px">Tap to report crowd level — helps fellow commuters</div>
+        <div style="display:flex;gap:7px">
+          ${["low","medium","high"].map((k,i)=>`<button class="crowdbtn ${cr===k?"on":""}" onclick="setCrowd(${st.id},'${k}')">${["🟢 Low","🟡 Moderate","🔴 Crowded"][i]}</button>`).join("")}
+        </div>
+      </div>
+      <div class="card" style="padding:13px 15px">
+        <div class="stitle" style="margin-bottom:9px">📍 Nearby</div>
+        ${["Auto / Taxi stand at Exit 1","DTC Bus stop at Exit 2","ATMs available inside station","Parking lot 200m from exit","Drinking water fountain at entry gate"].map((p,i,a)=>`<div style="font-size:12px;color:var(--t2);padding:6px 0;border-bottom:${i<a.length-1?"1px solid var(--b1)":"none"}">${p}</div>`).join("")}
+      </div>
+      <div style="height:10px"></div>
+    </div>`;
+}
+
+function setCrowd(id,lv){
+  S.crowd[id]=lv; persist();
+  toast("Thanks for reporting! 🙏");
+  renderStation();
+}
+
+// ══════════════════════════════════════════════
+// LINE MAP SCREEN
+// ══════════════════════════════════════════════
+function renderMap(){
+  const li=S.activeLineMap;
+  const line=LINES[li];
+  const stList=(LINE_SEQ[li]||[]).map(id=>SM[id]).filter(Boolean);
+  const chips=Object.entries(LINES).filter(([id])=>LINE_SEQ[+id]).map(([id,l])=>
+    `<span class="chip ${+id===li?"on":""}" onclick="setMapLine(${id})" style="${+id===li?`background:${l.c};border-color:${l.c};color:#fff`:""}">${l.s}</span>`
+  ).join("");
+  const rows=stList.map((st,idx)=>{
+    const isFirst=idx===0, isLast=idx===stList.length-1;
+    const big=isFirst||isLast||st.tm||st.ix;
+    const conn=st.lines.filter(l=>l!==li);
+    return`<div class="mapst" onclick="openStation(${st.id})">
+      <div class="maptcol" style="color:${line.c}">
+        ${!isFirst?`<div class="maptline" style="background:${line.c}"></div>`:`<div style="flex:1"></div>`}
+        <div class="maptdot ${big?"big filled":""}"></div>
+        ${!isLast?`<div class="maptline" style="background:${line.c}"></div>`:`<div style="flex:1"></div>`}
+      </div>
+      <div class="mapinfo">
+        <div class="mapname ${big?"bold":""}">${esc(st.name)}</div>
+        ${conn.length>0||st.tm?`<div style="display:flex;gap:3px;margin-top:3px;flex-wrap:wrap">
+          ${conn.map(l=>`<span style="font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;background:${LINES[l]?.c};color:#fff">+${LINES[l]?.s}</span>`).join("")}
+          ${st.tm?`<span style="font-size:9px;background:var(--s3);color:var(--t3);padding:1px 6px;border-radius:3px;font-weight:600">Terminal</span>`:""}
+        </div>`:""}
+      </div>
+      ${st.ix?`<span style="margin-left:auto;align-self:center;font-size:12px;color:#C8A800;padding-left:6px">⇄</span>`:""}
+    </div>`;
+  }).join("");
+  document.getElementById("s-map").innerHTML=`
+    <div class="rhero" style="padding-bottom:18px">
+      <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:13px">Metro Lines</div>
+      <div class="chrow">${chips}</div>
+    </div>
+    <div style="padding:16px 18px 4px">
+      <div style="display:flex;align-items:center;gap:9px;margin-bottom:14px">
+        <div style="width:13px;height:13px;border-radius:50%;background:${line.c};flex-shrink:0"></div>
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:${line.c}">${line.n}</div>
+          <div style="font-size:11px;color:var(--t3)">${stList.length} stations · tap any for details</div>
+        </div>
+      </div>
+      <div class="card" style="padding:7px 15px">${rows}</div>
+      <div style="height:12px"></div>
+    </div>`;
+}
+function setMapLine(id){S.activeLineMap=+id; renderMap();}
+
+// ══════════════════════════════════════════════
+// ALERTS SCREEN
+// ══════════════════════════════════════════════
+function renderAlerts(){
+  const styles={
+    info:   {bg:"rgba(33,150,243,.08)",br:"rgba(33,150,243,.22)",ic:"ℹ️",cl:"#64B5F6"},
+    warning:{bg:"rgba(230,81,0,.10)",  br:"rgba(230,81,0,.28)",  ic:"⚠️",cl:"#FF9800"},
+    success:{bg:"rgba(0,147,59,.08)",  br:"rgba(0,147,59,.22)",  ic:"✅",cl:"#4CAF50"},
+    danger: {bg:"rgba(228,30,38,.10)", br:"rgba(228,30,38,.28)", ic:"🚨",cl:"#EF5350"}
+  };
+  document.getElementById("s-alerts").innerHTML=`
+    <div class="rhero" style="padding-bottom:18px">
+      <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800">Service Alerts</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:3px">Last updated ${timeFmt()}</div>
+    </div>
+    <div style="padding:16px 18px">
+      ${ALERTS_DATA.map(a=>{
+        const s=styles[a.tp]||styles.info;
+        const line=LINES[a.li];
+        return`<div class="alertcard" style="background:${s.bg};border-color:${s.br}">
+          <span style="font-size:20px;flex-shrink:0;margin-top:1px">${s.ic}</span>
+          <div style="flex:1">
+            ${line?`<div style="display:flex;align-items:center;gap:5px;margin-bottom:5px">
+              <div style="width:7px;height:7px;border-radius:50%;background:${line.c};flex-shrink:0"></div>
+              <span style="font-size:11px;font-weight:800;color:${line.c}">${line.n}</span>
+              <span style="font-size:10px;color:var(--t3);margin-left:auto">${a.tm}</span>
+            </div>`:""}
+            <div style="font-size:13px;line-height:1.55;color:${s.cl}">${esc(a.m)}</div>
+          </div>
+        </div>`;
+      }).join("")}
+      <div style="text-align:center;color:var(--t3);font-size:12px;padding:12px 0">All other lines operating normally ✓</div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════
+// FARES SCREEN
+// ══════════════════════════════════════════════
+function renderFares(){
+  document.getElementById("s-fares").innerHTML=`
+    <div class="rhero" style="padding-bottom:18px">
+      <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800">Fare Guide</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:3px">DMRC 2024 · Smart card saves 10%</div>
+    </div>
+    <div style="padding:16px 18px">
+      <!-- FARE CALCULATOR -->
+      <div class="card" style="padding:14px 15px;margin-bottom:13px">
+        <div class="stitle" style="margin-bottom:12px">🧮 Fare Calculator</div>
+        <div class="iw" style="margin-bottom:7px" id="fc-from-wrap">
+          <span class="sicon" style="font-size:12px;color:var(--t3)">◉</span>
+          <input class="sfield" id="fc-from" placeholder="From station" autocomplete="off" spellcheck="false" style="font-size:13px;padding:11px 36px 11px 34px"/>
+          <div class="dropdown" id="fc-from-dd" style="display:none"></div>
+        </div>
+        <div class="iw" style="margin-bottom:10px" id="fc-to-wrap">
+          <span class="sicon" style="font-size:11px;color:var(--t3)">◼</span>
+          <input class="sfield" id="fc-to" placeholder="To station" autocomplete="off" spellcheck="false" style="font-size:13px;padding:11px 36px 11px 34px"/>
+          <div class="dropdown" id="fc-to-dd" style="display:none"></div>
+        </div>
+        <button class="sbtn" id="fc-btn" onclick="fcCalc()" style="font-size:14px;padding:12px" disabled>Calculate fare</button>
+        <div id="fc-result"></div>
+      </div>
+      <!-- FARE TABLE -->
+      <div class="card" style="padding:14px 15px;margin-bottom:13px">
+        <div class="stitle" style="margin-bottom:11px">Distance-based slabs</div>
+        <table class="ftable">
+          <thead><tr>
+            <th class="fth">Stops</th>
+            <th class="fth" style="text-align:center">Token</th>
+            <th class="fth" style="text-align:center;color:#4CAF50">Smart Card</th>
+          </tr></thead>
+          <tbody>
+            ${FARE_SLABS.map(f=>`<tr>
+              <td class="ftd">${f.a}${f.a===f.b?"":"–"+f.b} stops</td>
+              <td class="ftd">₹${f.t}</td>
+              <td class="ftd" style="color:#4CAF50">₹${f.s}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+      <!-- PASSES -->
+      <div class="card" style="padding:14px 15px;margin-bottom:13px">
+        <div class="stitle" style="margin-bottom:11px">🎫 Passes & Tourist Cards</div>
+        ${[["1-Day Tourist Card","₹150","Unlimited rides for 1 day"],["3-Day Tourist Card","₹400","Unlimited rides for 3 days"],["Monthly Pass","From ₹500","Single-line unlimited"],["DTC + Metro Combo","From ₹650","Metro + all DTC buses"]].map(p=>`<div class="passrow"><div><div style="font-size:13px;font-weight:700">${p[0]}</div><div style="font-size:11px;color:var(--t3);margin-top:1px">${p[2]}</div></div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--acc)">${p[1]}</div></div>`).join("")}
+      </div>
+      <!-- SMART CARD PERKS -->
+      <div class="card" style="padding:14px 15px">
+        <div class="stitle" style="margin-bottom:10px">💳 Smart card perks</div>
+        ${["10% discount on every trip","Skip the token queue — just tap & go","Auto top-up available at all stations","Minimum ₹10 balance required to travel"].map((b,i,a)=>`<div style="display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:${i<a.length-1?"1px solid var(--b1)":"none"}"><span style="color:#4CAF50;font-weight:800;font-size:14px">✓</span><span style="font-size:12px;color:var(--t2)">${b}</span></div>`).join("")}
+      </div>
+      <div style="height:12px"></div>
+    </div>`;
+  // Wire fare calc
+  wireFcInputs();
+}
+
+function wireFcInputs(){
+  const fi=document.getElementById("fc-from");
+  const ti=document.getElementById("fc-to");
+  if(!fi||!ti) return;
+  fi.value=S.fcFromQ; ti.value=S.fcToQ;
+
+  fi.addEventListener("input",function(){
+    S.fcFromQ=this.value; S.fcFrom=null;
+    fcUpdateDD("from"); fcUpdateBtn();
+  });
+  ti.addEventListener("input",function(){
+    S.fcToQ=this.value; S.fcTo=null;
+    fcUpdateDD("to"); fcUpdateBtn();
+  });
+  fi.addEventListener("focus",()=>{S.fcFromDD=true; fcUpdateDD("from");});
+  ti.addEventListener("focus",()=>{S.fcToDD=true; fcUpdateDD("to");});
+  fi.addEventListener("blur",()=>setTimeout(()=>{S.fcFromDD=false;const d=document.getElementById("fc-from-dd");if(d)d.style.display="none";},220));
+  ti.addEventListener("blur",()=>setTimeout(()=>{S.fcToDD=false;const d=document.getElementById("fc-to-dd");if(d)d.style.display="none";},220));
+}
+
+function fcUpdateDD(field){
+  const q=(field==="from"?S.fcFromQ:S.fcToQ).toLowerCase().trim();
+  const dd=document.getElementById(field==="from"?"fc-from-dd":"fc-to-dd"); if(!dd) return;
+  const show=field==="from"?S.fcFromDD:S.fcToDD;
+  if(!show||q.length===0){dd.style.display="none";return;}
+  const res=ALL_ST.filter(s=>s.name.toLowerCase().includes(q)).slice(0,7);
+  if(!res.length){dd.innerHTML=`<div class="noresult">No station found</div>`;dd.style.display="block";return;}
+  dd.innerHTML=res.map(s=>`<div class="ditem" onmousedown="fcPick('${field}',${s.id})">
+    <div class="dname">${highlight(s.name,q)}</div>
+    <div class="dtags">${s.lines.map(l=>`<span class="dtag" style="background:${LINES[l]?.c}">${LINES[l]?.s}</span>`).join("")}</div>
+  </div>`).join("");
+  dd.style.display="block";
+}
+
+function fcPick(field,id){
+  const st=SM[id]; if(!st) return;
+  if(field==="from"){
+    S.fcFrom=st; S.fcFromQ=st.name;
+    const inp=document.getElementById("fc-from"); if(inp){inp.value=st.name;inp.blur();}
+    const dd=document.getElementById("fc-from-dd"); if(dd) dd.style.display="none";
+  } else {
+    S.fcTo=st; S.fcToQ=st.name;
+    const inp=document.getElementById("fc-to"); if(inp){inp.value=st.name;inp.blur();}
+    const dd=document.getElementById("fc-to-dd"); if(dd) dd.style.display="none";
+  }
+  fcUpdateBtn();
+  if(field==="from"&&!S.fcTo) setTimeout(()=>document.getElementById("fc-to")?.focus(),50);
+}
+
+function fcUpdateBtn(){
+  const btn=document.getElementById("fc-btn"); if(!btn) return;
+  btn.disabled=!(S.fcFrom&&S.fcTo);
+}
+
+function fcCalc(){
+  if(!S.fcFrom||!S.fcTo){toast("Select both stations");return;}
+  if(S.fcFrom.id===S.fcTo.id){toast("Choose two different stations");return;}
+  const r=findRoute(S.fcFrom.id,S.fcTo.id);
+  const el=document.getElementById("fc-result"); if(!el) return;
+  if(!r){el.innerHTML=`<div style="text-align:center;color:var(--t3);font-size:13px;padding:14px 0">No route found between these stations</div>`;return;}
+  el.innerHTML=`
+    <div style="margin-top:12px;background:var(--s3);border-radius:var(--r);padding:12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+      <div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--t1)">₹${r.ft}</div><div style="font-size:10px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.3px">Token</div></div>
+      <div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#4CAF50">₹${r.fs}</div><div style="font-size:10px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.3px">Smart Card</div></div>
+      <div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#2196F3">~${r.time}m</div><div style="font-size:10px;color:var(--t3);margin-top:2px;text-transform:uppercase;letter-spacing:.3px">Travel time</div></div>
+    </div>
+    <div style="margin-top:8px;font-size:11px;color:var(--t3);text-align:center">${r.stops} stops · ${r.ix} interchange${r.ix!==1?"s":""}</div>`;
+}
+
+// ══════════════════════════════════════════════
+// SAVED SCREEN
+// ══════════════════════════════════════════════
+function renderSaved(){
+  const favHtml=S.favs.length>0
+    ?`<div class="card">${S.favs.map(id=>{
+        const s=SM[id]; if(!s) return "";
+        return`<div class="crow" onclick="openStation(${id})">
+          <div style="flex:1">
+            <div style="font-size:14px;font-weight:700">${esc(s.name)}</div>
+            <div style="display:flex;gap:3px;margin-top:3px;flex-wrap:wrap">
+              ${s.lines.map(l=>`<span class="dtag" style="background:${LINES[l]?.c}">${LINES[l]?.s}</span>`).join("")}
+              <span class="dtag" style="background:var(--s3);color:var(--t3)">Zone ${s.zn}</span>
+            </div>
+          </div>
+          <button onclick="event.stopPropagation();toggleFav(${id});renderSaved()" style="background:none;border:none;font-size:18px;cursor:pointer;color:#FFB300;padding:4px">★</button>
+        </div>`;
+      }).join("")}</div>`
+    :`<div class="emptystate"><div style="font-size:38px;margin-bottom:10px">⭐</div><div style="font-size:13px;line-height:1.7;color:var(--t3)">Tap ☆ on any station to save it here.<br>Your saved stations are stored locally.</div></div>`;
+
+  const recHtml=S.recents.length>0
+    ?`<div class="card">${S.recents.map(r=>`
+        <div class="crow" onclick="savedPickRecent(${r.fid},${r.tid})">
+          <span style="font-size:17px;color:var(--t3)">🕑</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700">${esc(r.fn)} → ${esc(r.tn)}</div>
+            <div style="font-size:11px;color:var(--t3)">${esc(r.tm)}</div>
+          </div>
+          <span style="color:var(--t3);font-size:14px">›</span>
+        </div>`).join("")}</div>`
+    :`<div class="emptystate"><div style="font-size:38px;margin-bottom:10px">🕑</div><div style="font-size:13px;line-height:1.7;color:var(--t3)">Your recent journey searches<br>will appear here automatically.</div></div>`;
+
+  document.getElementById("s-saved").innerHTML=`
+    <div class="rhero" style="padding-bottom:18px">
+      <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800">Saved & History</div>
+      <div style="font-size:11px;color:var(--t3);margin-top:3px">${S.favs.length} saved station${S.favs.length!==1?"s":""} · ${S.recents.length} recent search${S.recents.length!==1?"es":""}</div>
+    </div>
+    <div style="padding:16px 18px">
+      <div class="stitle" style="margin-bottom:10px">⭐ Saved stations</div>
+      ${favHtml}
+      <div class="stitle" style="margin:16px 0 10px">🕑 Recent journeys</div>
+      ${recHtml}
+      ${S.favs.length>0||S.recents.length>0?`<div style="margin-top:16px;text-align:center"><button onclick="clearAll()" style="background:none;border:1px solid var(--b2);border-radius:50px;padding:7px 16px;font-size:11px;color:var(--t3);cursor:pointer;font-family:'DM Sans',sans-serif">Clear all data</button></div>`:""}
+      <div style="height:12px"></div>
+    </div>`;
+}
+
+function savedPickRecent(fid,tid){
+  S.fromSt=SM[fid]; S.toSt=SM[tid];
+  S.fromQ=SM[fid].name; S.toQ=SM[tid].name;
+  nav("home");
+}
+
+function clearAll(){
+  if(!confirm("Clear all saved stations and recent searches?")) return;
+  S.favs=[]; S.recents=[]; S.crowd={};
+  persist(); renderSaved();
+  toast("Data cleared");
+}
+
+// ══════════════════════════════════════════════
+// FAVOURITES
+// ══════════════════════════════════════════════
+function toggleFav(id){
+  const i=S.favs.indexOf(id);
+  if(i>-1){S.favs.splice(i,1);toast("Removed from saved");}
+  else{S.favs.push(id);toast("⭐ Station saved");}
+  persist();
+  if(S.screen==="route") renderRoute();
+}
+
+// ══════════════════════════════════════════════
+// ONBOARDING
+// ══════════════════════════════════════════════
+const OB=[
+  {e:"🚇",t:"Welcome to MetroPulse",s:"Delhi Metro's smartest companion. Route, fare, map — all in one place, offline-first."},
+  {e:"🔍",t:"Find any route instantly",s:"Type two stations and get step-by-step route with fare, time, and interchange guidance in milliseconds."},
+  {e:"📴",t:"Works underground",s:"The entire Delhi Metro network is stored in the app. Works in tunnels with zero internet signal."},
+  {e:"⭐",t:"Your personal metro assistant",s:"Save favourite stations, report crowd levels, and all your recent journeys are remembered automatically."}
+];
+let obPage=0;
+function renderOB(){
+  const s=OB[obPage];
+  document.getElementById("ob-body").innerHTML=`
+    <div style="font-size:72px;margin-bottom:26px">${s.e}</div>
+    <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:800;letter-spacing:-.4px;margin-bottom:12px">${s.t}</div>
+    <div style="font-size:14px;color:var(--t2);line-height:1.65">${s.s}</div>`;
+  document.getElementById("ob-dots").innerHTML=OB.map((_,i)=>`<div class="obdot ${i===obPage?"on":""}"></div>`).join("");
+  document.getElementById("ob-next").textContent=obPage===OB.length-1?"Let's go →":"Next →";
+  document.getElementById("ob-skip").style.display=obPage===OB.length-1?"none":"block";
+}
+document.getElementById("ob-next").onclick=()=>{
+  if(obPage<OB.length-1){obPage++;renderOB();}else doneOB();
+};
+document.getElementById("ob-skip").onclick=doneOB;
+function doneOB(){sessionStorage.setItem("mp3_ob","1");document.getElementById("ob").style.display="none";}
+
+// ══════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════
+// Clock
+setInterval(()=>{document.getElementById("tbtime").textContent="Delhi · "+timeFmt();},30000);
+document.getElementById("tbtime").textContent="Delhi · "+timeFmt();
+
+// Pre-build graph on load
+buildGraph();
+
+// Check onboarding
+if(sessionStorage.getItem("mp3_ob")){
+  document.getElementById("ob").style.display="none";
+}else{
+  renderOB();
+}
+
+// Render home
+renderHome();
+nav("home",true);
+document.getElementById("s-home").classList.add("au");
+
+// Handle nav with home re-wiring when switching back
+const origNav=nav;
+window.nav=function(name,skipRender){
+  origNav(name,skipRender);
+  if(name==="home"){
+    // Re-wire inputs and restore values after nav
+    setTimeout(()=>{
+      const fi=document.getElementById("from-inp");
+      const ti=document.getElementById("to-inp");
+      if(fi) fi.value=S.fromQ;
+      if(ti) ti.value=S.toQ;
+      homeWireInputs();
+      homeRefreshUI();
+    },30);
+  }
+};
+</script>
+</body>
+</html>
